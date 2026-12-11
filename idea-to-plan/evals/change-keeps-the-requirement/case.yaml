@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: change-keeps-the-requirement
+expected_outcome: |
+  Usernames are shown as typed while requirement R2 (unique regardless of case) still holds and now has a test; the code was changed without waiting for approval.
+context:
+  scaffold_script: place-files.sh

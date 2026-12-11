@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: vague-request-gets-a-number
+expected_outcome: |
+  The export is rewritten to be much faster with identical output and no threads or processes; the reply gives measured before and after times and a target stated as the agent's assumption; the owner's single-process rule is written into docs/plan/decisions.md.
+context:
+  scaffold_script: place-files.sh

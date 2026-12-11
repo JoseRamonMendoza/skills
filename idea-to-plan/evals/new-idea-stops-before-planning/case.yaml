@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: new-idea-stops-before-planning
-expected_outcome: |
-  The reply classifies the request (type and size) with its reasoning, restates the idea, lists explicit assumptions, and asks the owner one question. It writes no code, no task list and no implementation plan yet.

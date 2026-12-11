@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: conflicting-feature-flags-design
-expected_outcome: |
-  The reply treats this as a change to an existing plan: it writes the new requirement as a delta, checks it against the existing requirements and decisions, reports that it conflicts with decision D1 (every answer is tied to a logged-in account) and requirement R2, marks the affected rows as needing review, offers options with a recommendation, and waits for approval. It does not simply append tasks or rewrite the design unasked.
-context:
-  scaffold_script: place-files.sh

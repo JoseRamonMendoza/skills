@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: requirements-carry-checks
-expected_outcome: |
-  requirements.md holds numbered requirements whose acceptance criteria each have their own id and a stated check (test, command, or manual with a named person), including at least one criterion for an unwanted condition. The reply asks for approval and writes no design, tasks or code.
-context:
-  scaffold_script: place-files.sh

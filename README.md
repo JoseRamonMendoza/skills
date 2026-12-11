@@ -5,7 +5,7 @@ templates and test cases it needs.
 
 | Skill | What it does |
 |---|---|
-| [idea-to-plan](idea-to-plan/) | Takes an idea, feature request, change or bug through a planning process with one owner approval and agent-reviewed design and plan, and keeps the result on a live tracker page. |
+| [idea-to-plan](idea-to-plan/) | Five working habits for any request that changes a project (read the record, write requirements and decisions down, name the check before the work, keep done apart from verified) and a small task board with Done and Verified buttons. |
 
 ## Install
 
@@ -30,68 +30,59 @@ The installed copy and this repository are separate. After changing a skill in o
 
 ## idea-to-plan
 
-Describe something you want built. The skill works out what kind of request it is and how big, then takes it through
-the steps that size needs:
+Five working habits and a task board. No phases and no approvals to collect: the agent does the work and stops
+only when the request contradicts something the project has written down.
 
-```
-intake → discovery → agreement → design → plan → build → acceptance
-```
+1. **Read the record first.** The requirements and decisions the project has written down (`docs/plan/` or
+   similar), and the task board.
+2. **Write the record.** A requirement is one sentence with its check. A decision has who, when and why. What
+   the owner said is recorded as theirs, what the agent assumed as its own. Old entries are never rewritten.
+3. **Stop only on a contradiction.** If the request breaks a recorded decision or requirement, the agent builds
+   nothing that conflicts, names the entry and asks one question. Anything else unclear gets its best reading,
+   stated as an assumption.
+4. **Name the check before the work.** Every task has a goal and a check. `done` means written; `verified` means
+   every check was run and seen to pass, with the evidence recorded. Skipped tests are not passed tests.
+5. **Keep the tasks on the board.**
 
-- **You approve once:** the agreement, which is the goal, what is in and out, and the criteria that define done.
-  Nothing is designed or planned before you approve it.
-- **Agents review the design and the plan:** reviewer agents with fresh eyes challenge the criteria, try to build
-  from the design, and check the plan. A choice comes to you only when it is a real fork, hard to undo, or
-  contradicts an earlier decision. You can still ask to approve the design or the plan yourself.
-- **Messages are short:** what needs you arrives as a short card built around one decision, with a word budget.
-  The documents stay on the tracker, one link away.
-- **Every task has a goal:** one sentence saying what is true when it is finished.
-- **Every criterion says how it will be checked:** each one is a plain sentence with an id and a check (a test, a
-  command, or a manual check with a named person). Every task names the criteria it verifies.
-- **Done is not verified:** a task counts as verified only when its check was run and the result recorded. A closing
-  step checks every criterion again on the finished result.
-- **Later additions go through the same process:** a new feature or change gets its own requirements and is compared
-  with the current design. It either fits, extends the design, or conflicts with it; in the last case you are asked
-  for the decision first, and nothing changes until you choose.
-- **Small requests stay small:** a typo or a one-line fix skips the process, and a small feature gets its goal,
-  criteria and task list in one message with one approval.
+### The task board
 
-### The tracker
-
-The plan lives on a tracker page published as a Claude artifact: the goal, requirements, decisions, tasks and
-change requests, with their status and evidence. The page opens on what needs you. On it you can approve the
-agreement, record a decision, tick a task and file a new request. Where artifacts are not available, the skill keeps the same data as files in the project.
+A live page on claude.ai that lists the tasks, each with its goal, its check and its evidence, and two buttons:
+**Done** and **Verified**. A task the owner marks verified stays verified. Requirements and decisions are not
+on the page; they stay in the files, where git keeps their history. Without artifact publishing the tasks go
+in `docs/plan/tasks.md`.
 
 ### Use
 
-Name the skill, or just describe the request:
-
 ```
-/idea-to-plan I want a tool where players confirm attendance for the next match
-/idea-to-plan can we add reminders for players who have not answered?
-/idea-to-plan where are we on the attendance tool?
+/idea-to-plan add a pay-later option at checkout
+/idea-to-plan the nightly export is too slow
+/idea-to-plan where are we?
 ```
-
-Use it at the start of an idea, when continuing one in a new session, when adding to a planned project, and while
-building, so that finished tasks get their evidence recorded.
 
 ### What is in the folder
 
-| Path | Content |
+| Path | Holds |
 |---|---|
-| `SKILL.md` | The process and when each step applies |
-| `references/` | One file per step: discovery, requirements, design, planning, reviewers, change, acceptance, tracker |
-| `assets/tracker.html` | The tracker page template |
-| `evals/` | Six test cases, each with a prompt, input files and checks, including a limit on reply length |
-| `NOTICE.md` | The sources the process draws on |
+| `SKILL.md` | the five habits (87 lines) |
+| `references/tracker.md` | how to create the task board, what a task holds, the file fallback |
+| `assets/tracker.html` | the task board page |
+| `evals/` | four test cases, each a small project with a trap |
+
+### Why it is this small
+
+An earlier version ran a phased planning process (intake, agreement, design, plan, reviewer agents) in about a
+thousand lines. A comparison on 36 runs (no skill, a 41-line habits file, the full process; four cases, three
+runs each) gave 32, 33 and 24 of 33 outcome checks. The full process stopped for approval in 6 of 9 runs where
+the owner had said to go ahead, and its replies were about 45% longer. So this version keeps the habits and
+the board and drops the rest. The old version is in the git history.
 
 ### Limits
 
-- Tested with one run per case, graded by separate grader agents. In the last run it passed 31 of 34 checks; the
-  three misses were replies slightly over their length limit.
-- The reviewer agents are mostly untested: in the test runs most reviews were self-reviews.
-- How reliably it starts without being named has not been tested. Other planning skills can start on the same kind
-  of request, so name it when you want this process.
-- It costs more than planning without it: in the test runs, roughly 15 to 25 percent more tokens.
+- The four cases were run once each on this version (11 of 11 hidden checks). The model used already does much
+  of this without the skill; the habits may matter more on a weaker model, which was not tested.
+- Memory across many sessions and use by a team were not tested.
+- The task board page was tested with mock data only, not against a published artifact.
+- A board made by the earlier version also holds requirements and decisions; the new page shows only its tasks.
 
 ## License
 

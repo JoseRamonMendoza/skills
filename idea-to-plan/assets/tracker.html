@@ -3,386 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{PROJECT_NAME}} plan</title>
-<meta name="claude:search" content="{{SEARCH_DESCRIPTION}}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<title>{{PROJECT_NAME}} tasks</title>
+<meta name="claude:search" content="A task board for one project. It lists each task with its goal, the check that decides it and the evidence recorded for it. Each task has two buttons, Done and Verified, and the top of the page counts open, done and verified tasks.">
 <style>
-/* Layout: one working column, sticky filter bar, opening on what needs the owner; one block per cycle holding its goal, approval, documents and rows grouped by kind. */
-:root {
-  --bg: #eef1f2; --surface: #fbfcfc; --fg: #17242b; --muted: #566770; --line: #cfd8dc;
-  --accent: #0b6477; --accent-fg: #ffffff; --warn: #8a4b00; --warn-bg: #fbe8cc; --crit: #a3222b; --crit-bg: #f9dcdd;
-  --good: #22683c; --good-bg: #d8eedf; --cycle: #3d4f9c; --cycle-bg: #e6eafa;
-  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", "Segoe UI", sans-serif; --mono: "IBM Plex Mono", Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10181c; --surface: #182328; --fg: #e3ebee; --muted: #94a6ae; --line: #2d3d45;
-  --accent: #62c3d8; --accent-fg: #08222a; --warn: #f2bd73; --warn-bg: #3d2c12; --crit: #f59a9f; --crit-bg: #45191d;
-  --good: #8bd6a5; --good-bg: #17381f; --cycle: #b3c0f5; --cycle-bg: #1d2444; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #10181c; --surface: #182328; --fg: #e3ebee; --muted: #94a6ae; --line: #2d3d45;
-  --accent: #62c3d8; --accent-fg: #08222a; --warn: #f2bd73; --warn-bg: #3d2c12; --crit: #f59a9f; --crit-bg: #45191d;
-  --good: #8bd6a5; --good-bg: #17381f; --cycle: #b3c0f5; --cycle-bg: #1d2444; color-scheme: dark }
+/* Layout: one column. A heading with three counts, then one card per task: title, goal, check, evidence, two buttons. */
+:root { --bg: #eef1f2; --surface: #fbfcfc; --fg: #17242b; --muted: #566770; --line: #cfd8dc; --accent: #0b6477; --accent-fg: #fff; --warn: #8a4b00; --warn-bg: #fbe8cc; --good: #22683c; --good-bg: #d8eedf; }
+@media (prefers-color-scheme: dark) { :root { --bg: #10181c; --surface: #182328; --fg: #e3ebee; --muted: #94a6ae; --line: #2d3d45; --accent: #62c3d8; --accent-fg: #08222a; --warn: #f2bd73; --warn-bg: #3d2c12; --good: #8bd6a5; --good-bg: #17381f; color-scheme: dark; } }
 * { box-sizing: border-box; }
-html { color-scheme: light; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--body); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 "Segoe UI", system-ui, sans-serif; }
 [hidden] { display: none !important; }
-.page { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
-h1 { font: 700 2.1rem/1.1 var(--display); margin: 0; text-wrap: balance; }
-h2 { font: 600 1.4rem/1.2 var(--display); margin: 0; text-wrap: balance; }
-h3 { font: 600 .82rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 0; }
-.intro { margin: 8px 0 0; color: var(--muted); max-width: 65ch; white-space: pre-line; }
-.tally { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0 0; font-variant-numeric: tabular-nums; }
-.tally b { font: 600 1.15rem/1 var(--display); }
-.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--bg); padding: 12px 0; margin-top: 12px; border-bottom: 1px solid var(--line); }
-.seg { display: flex; flex-wrap: wrap; gap: 4px; }
-button { font: 500 .95rem/1 var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; cursor: pointer; }
+.page { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; }
+h1 { font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.tally { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tally b { color: var(--fg); }
+#note { margin: 16px 0 0; padding: 10px 12px; background: var(--warn-bg); color: var(--warn); border-radius: 4px; }
+ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; overflow-wrap: anywhere; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.code { font: 500 .85rem/1.6 Consolas, monospace; color: var(--muted); }
+.title { font-weight: 600; flex: 1 1 200px; }
+.tag { font-size: .8rem; font-weight: 500; padding: 3px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+.tag.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.tag.good { background: var(--good-bg); color: var(--good); border-color: transparent; }
+p { margin: 6px 0 0; max-width: 72ch; white-space: pre-line; font-size: .94rem; }
+p b { font-weight: 600; }
+p.missing { color: var(--warn); }
+.act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button { font: 500 .9rem/1 "Segoe UI", system-ui, sans-serif; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button:disabled { opacity: .55; cursor: default; }
-button[aria-pressed="true"], button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
-button.small { padding: 6px 9px; font-size: .85rem; }
-input[type="search"], input[type="text"], select, textarea { font: 400 1rem/1.3 var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; min-width: 0; width: 100%; }
-#search { flex: 1 1 160px; width: auto; }
-#kind { flex: 0 1 170px; width: auto; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#note { margin: 16px 0 0; padding: 10px 12px; background: var(--warn-bg); color: var(--warn); border-radius: 4px; }
-section.cycle { margin-top: 28px; padding: 16px 16px 6px; background: var(--cycle-bg); border-radius: 6px; }
-.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.head h2 { color: var(--cycle); }
-.head span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.sub { margin: 4px 0 0; color: var(--muted); max-width: 65ch; white-space: pre-line; }
-.gates { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gate { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; font-size: .9rem; }
-.gate b { font-weight: 600; }
-.card { margin: 12px 0 0; padding: 12px; background: var(--surface); border: 1px solid var(--warn); border-radius: 4px; font: 400 .95rem/1.55 var(--body); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
-.gate.pending { border-color: var(--warn); }
-.gate .state { color: var(--muted); }
-.gate.approved .state { color: var(--good); }
-.gate.pending .state, .gate.skipped .state { color: var(--warn); }
-details { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
-summary { padding: 9px 12px; cursor: pointer; font-weight: 500; }
-details pre { margin: 0; padding: 4px 12px 14px; font: 400 .86rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
-ul { list-style: none; margin: 8px 0 12px; padding: 0; background: var(--surface); border-top: 1px solid var(--line); }
-li { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr); gap: 0 10px; padding: 12px; border-bottom: 1px solid var(--line); }
-li input[type="checkbox"] { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
-.code { font: 500 .85rem/1.7 var(--mono); color: var(--muted); }
-.text { min-width: 0; overflow-wrap: anywhere; }
-.title { font-weight: 500; }
-label.title { cursor: pointer; }
-.detail { margin: 2px 0 0; color: var(--muted); max-width: 72ch; white-space: pre-line; }
-.where { margin: 4px 0 0; font: 400 .82rem/1.5 var(--mono); color: var(--muted); white-space: pre-line; }
-.proof { margin: 6px 0 0; max-width: 72ch; white-space: pre-line; font-size: .92rem; }
-.proof b { font-weight: 600; }
-.proof.missing { color: var(--warn); }
-.verify { margin-top: 8px; }
-.crits { display: grid; gap: 8px; margin-top: 8px; }
-.crit { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .94rem; }
-.crit .cid { font: 500 .8rem/1.8 var(--mono); color: var(--muted); }
-.crit p { margin: 0; white-space: pre-line; }
-.crit .how { color: var(--muted); margin-top: 2px; }
-.crit .tags { margin-top: 4px; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.tag { font: 500 .8rem/1.2 var(--body); padding: 4px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
-.tag.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
-.tag.crit { background: var(--crit-bg); color: var(--crit); border-color: transparent; }
-.tag.good { background: var(--good-bg); color: var(--good); border-color: transparent; }
-li.is-closed .title { color: var(--muted); font-weight: 400; }
-li.is-dead .title { text-decoration: line-through; }
-.answer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.answer input { flex: 1 1 220px; width: auto; }
-.empty { margin-top: 32px; color: var(--muted); }
-form { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
-form label { display: grid; gap: 4px; min-width: 0; }
-form .hint { margin: 0; color: var(--muted); max-width: 65ch; }
-form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-@media (max-width: 560px) { li { grid-template-columns: 22px minmax(0, 1fr); } .code { grid-column: 2; grid-row: 1; } .text { grid-column: 2; } }
-@media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s; } }
+li.verified .title { color: var(--muted); }
+.empty { margin-top: 28px; color: var(--muted); }
 </style>
 </head>
 <body>
 <div class="page">
-  <header>
-    <h1 id="name">{{PROJECT_NAME}}</h1>
-    <p class="intro" id="summary">{{PROJECT_SUMMARY}}</p>
-    <p class="tally" id="tally" aria-live="polite"></p>
-  </header>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Show">
-      <button id="f-you" type="button" data-f="you" aria-pressed="true">Needs you</button>
-      <button id="f-all" type="button" data-f="all" aria-pressed="false">Everything</button>
-      <button id="f-open" type="button" data-f="open" aria-pressed="false">Open</button>
-      <button id="f-unverified" type="button" data-f="unverified" aria-pressed="false">Not verified</button>
-      <button id="f-done" type="button" data-f="done" aria-pressed="false">Verified</button>
-    </div>
-    <select id="kind" aria-label="Kind of row">
-      <option value="">Every kind</option>
-      <option value="requirement">Requirements</option>
-      <option value="decision">Decisions</option>
-      <option value="design">Design parts</option>
-      <option value="task">Tasks</option>
-      <option value="change">Changes</option>
-    </select>
-    <input id="search" type="search" placeholder="Search rows or files" aria-label="Search rows or files">
-  </div>
+  <h1 id="name">{{PROJECT_NAME}}</h1>
+  <p class="tally" id="tally" aria-live="polite"></p>
   <p id="note" role="status" hidden></p>
-  <main id="list"><p class="empty">The plan appears here once it has loaded.</p></main>
-  <form id="add" hidden>
-    <h2>Request a feature or change</h2>
-    <p class="hint">A request filed here is picked up in the next working session. It is analysed against the requirements and the design before any task is added.</p>
-    <label for="a-title">What do you want<input id="a-title" type="text" maxlength="200" required></label>
-    <label for="a-detail">Why, and any detail (optional)<textarea id="a-detail" rows="3" maxlength="4000"></textarea></label>
-    <div class="act"><button class="primary" type="submit">File request</button><span id="a-msg" role="status"></span></div>
-  </form>
+  <main id="list"><p class="empty">The tasks appear here once they have loaded.</p></main>
 </div>
 <script>
 (function () {
-  var KINDS = [["change", "Changes"], ["decision", "Decisions"], ["requirement", "Requirements"], ["design", "Design parts"], ["task", "Tasks"]];
-  var GATES = [["requirements", "Requirements"], ["design", "Design"], ["plan", "Plan"]];
-  var PHASE = { discovery: "Discovery", agreement: "Agreeing what done means", planning: "Planning", requirements: "Requirements", design: "Design", plan: "Planning", build: "Building", acceptance: "Acceptance", done: "Done" };
-  var RESULT = { pass: ["Passed", "good"], fail: ["Failed", "crit"], unchecked: ["Could not be checked", "warn"] };
-  var DOCS = { brief: "Brief", requirements: "Requirements", delta: "Requirement changes", design: "Design", plan: "Plan" };
-  var SURE = { confirmed: "Confirmed", inferred: "Inferred from code", assumed: "Assumption, not confirmed" };
-  // status -> [label, tag class, closed, dead]
-  var STATUS = {
-    proposed: ["Proposed, awaiting approval", "warn"], approved: ["Approved", "good"], open: ["", ""],
-    decided: ["Decided", "good", true], done: ["Done, not verified", "warn"], verified: ["Verified", "good", true], review: ["Needs review", "crit"],
-    superseded: ["Superseded", "", true, true], requested: ["Requested, not yet analysed", "warn"],
-    merged: ["Merged into the plan", "good", true], rejected: ["Rejected", "", true, true]
-  };
+  var HIDDEN = { dropped: 1, superseded: 1, rejected: 1 };
   var $ = function (id) { return document.getElementById(id); };
-  var rows = [], cycles = [], docs = [], filter = "you", db = null, canWrite = true, busy = {}, dirty = false, got = {};
+  var rows = [], db = null, canWrite = true, busy = {};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
   function note(t) { $("note").textContent = t || ""; $("note").hidden = !t; }
-  function st(r) { return STATUS[r.status] || ["", ""]; }
-  function needsYou(r) {
-    return r.status === "review" || r.status === "requested" || (r.kind === "decision" && r.status === "open") ||
-      (r.kind === "change" && r.status === "open");
-  }
-  function gatePending(c) { var g = c.gates || {}; return c.approval === "pending" || GATES.some(function (x) { return g[x[0]] === "pending"; }); }
-  // Where a row stands for the status filters, whatever its kind: "open", "unverified", "done" or "" (superseded, rejected).
-  function stage(r) {
-    var s = st(r);
-    if (s[3]) return "";
-    if (r.kind === "requirement" && r.status !== "proposed" && r.status !== "review" && r.criteria && r.criteria.length)
-      return r.criteria.every(function (c) { return c.result === "pass"; }) ? "done" : "unverified";
-    if (r.status === "done") return "unverified";
-    return s[2] ? "done" : "open";
-  }
-  function byStatus() { return filter === "open" || filter === "unverified" || filter === "done"; }
-  // The rows of a cycle that belong to its tasks in the chosen status: what those tasks serve, and what points at them.
-  function related(mine) {
-    var rel = {}, codes = {}, tcodes = {}, whole = false;
-    if (!byStatus()) return rel;
-    mine.forEach(function (t) {
-      if (t.kind !== "task" || stage(t) !== filter) return;
-      var ls = (t.links || []).concat(t.change ? [t.change] : []);
-      if (!ls.length) whole = true;
-      ls.forEach(function (c) { c = String(c); codes[c] = true; codes[c.split(".")[0]] = true; });
-      if (t.code) tcodes[t.code] = true;
+  function line(label, text, cls) { var p = el("p", cls || ""); p.appendChild(el("b", "", label + " ")); p.appendChild(document.createTextNode(text)); return p; }
+  // Anything that is not done or verified counts as open, so a status this page does not know still shows.
+  function state(r) { return r.status === "verified" ? "verified" : r.status === "done" ? "done" : "open"; }
+  function save(r, data) {
+    if (!db || busy[r.id]) return;
+    busy[r.id] = true; note(""); render();
+    db.doc("items/" + r.id).update(data).then(function () { delete busy[r.id]; render(); }, function (e) {
+      delete busy[r.id];
+      if (e && e.code === "invalid_argument") { canWrite = false; note("You can read these tasks but not change them. Ask the owner for Contributor access."); }
+      else note("That change was not saved. Check your connection and try again.");
+      render();
     });
-    mine.forEach(function (r) {
-      if (r.kind === "task" || st(r)[3]) return;
-      if (whole || codes[r.code] || (r.links || []).some(function (c) { return tcodes[c]; })) rel[r.id] = true;
-    });
-    return rel;
   }
-  function matches(r, q, kind, rel) {
-    if (kind && r.kind !== kind) return false;
-    if (filter === "you" && !needsYou(r)) return false;
-    if (byStatus() && stage(r) !== filter && !(rel && rel[r.id])) return false;
-    var crit = (r.criteria || []).map(function (c) { return [c.id, c.text, c.check, c.evidence].join(" "); }).join(" ");
-    return !q || [r.code, r.title, r.goal, r.detail, r.where, r.outcome, r.verify, r.evidence, crit].join(" ").toLowerCase().indexOf(q) >= 0;
+  function button(label, pressed, r, data) {
+    var b = el("button", "", label); b.type = "button"; b.id = label.toLowerCase() + "-" + r.id;
+    b.setAttribute("aria-pressed", pressed ? "true" : "false"); b.setAttribute("aria-label", label + ": " + (r.code || r.title));
+    b.disabled = !canWrite || !!busy[r.id];
+    b.addEventListener("click", function () { save(r, data); });
+    return b;
   }
-  function proof(label, text, cls) { var p = el("p", "proof" + (cls ? " " + cls : "")); p.appendChild(el("b", "", label + " ")); p.appendChild(document.createTextNode(text)); return p; }
-  function byOrder(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); }
-  function rowEl(r) {
-    var s = st(r), li = el("li", (s[2] ? "is-closed" : "") + (s[3] ? " is-dead" : "")), text = el("div", "text"), tags = el("div", "tags"), lead;
-    if (r.kind === "task" && !s[3]) {
-      lead = el("input"); lead.type = "checkbox"; lead.id = "p-" + r.id; lead.checked = r.status === "done" || r.status === "verified";
-      lead.disabled = !canWrite || !!busy[r.id];
-      lead.addEventListener("change", function () { save("items/" + r.id, r.id, { status: lead.checked ? "done" : "open", evidence: "", doneOnPage: lead.checked, doneAt: lead.checked ? new Date().toISOString() : "", verifiedOnPage: false, verifiedAt: "" }); });
-      var lab = el("label", "title", r.title); lab.htmlFor = lead.id; text.appendChild(lab);
-    } else { lead = el("span"); text.appendChild(el("div", "title", r.title)); }
-    if (r.kind === "task" && r.goal) text.appendChild(proof("Goal:", r.goal));
-    if (r.detail) text.appendChild(el("p", "detail", r.detail));
-    if (r.where) text.appendChild(el("p", "where", r.where));
-    if (r.kind === "requirement" && r.criteria && r.criteria.length) {
-      var cs = el("div", "crits");
-      r.criteria.forEach(function (c) {
-        var row = el("div", "crit"), body = el("div"), ct = el("div", "tags"), res = RESULT[c.result];
-        row.appendChild(el("span", "cid", c.id || ""));
-        body.appendChild(el("p", "", c.text || ""));
-        if (c.check) body.appendChild(proof("Check:", c.check, "how")); else body.appendChild(proof("Check:", "none defined yet", "missing"));
-        if (c.evidence) body.appendChild(proof("Evidence:", c.evidence));
-        if (res) { ct.appendChild(el("span", "tag " + res[1], res[0])); body.appendChild(ct); }
-        row.appendChild(body); cs.appendChild(row);
-      });
-      text.appendChild(cs);
-    }
-    if (r.kind === "task") {
-      if (r.verify) text.appendChild(proof("Verify:", r.verify, "how"));
-      if (r.outcome && (r.status === "done" || r.status === "verified")) text.appendChild(proof("Outcome:", r.outcome));
-      if (r.evidence) text.appendChild(proof("Evidence:", r.evidence));
-      else if (r.status === "done") text.appendChild(proof("Evidence:", "none recorded. The checks for this task have not been run.", "missing"));
-      else if (r.status === "verified" && r.verifiedOnPage) text.appendChild(proof("Evidence:", "none recorded. Marked verified by hand on this page.", "how"));
-      if (canWrite && !s[3] && r.status !== "review") {
-        var isV = r.status === "verified", vbox = el("div", "verify"), vbtn = el("button", "small", isV ? "Verified" : "Mark verified");
-        vbtn.type = "button"; vbtn.setAttribute("aria-pressed", isV ? "true" : "false"); vbtn.disabled = !!busy[r.id];
-        vbtn.title = isV ? "Click to mark this task as not verified" : "Click when you have checked this task yourself";
-        vbtn.setAttribute("aria-label", (isV ? "Verified: " : "Mark verified: ") + (r.code || r.title));
-        vbtn.addEventListener("click", function () {
-          var now = new Date().toISOString();
-          save("items/" + r.id, r.id, isV ? { status: "done", verifiedOnPage: false, verifiedAt: "" }
-            : { status: "verified", verifiedOnPage: true, verifiedAt: now, doneAt: r.doneAt || now });
-        });
-        vbox.appendChild(vbtn); text.appendChild(vbox);
-      }
-    }
-    if (r.kind === "decision" && r.status === "open" && canWrite) {
-      var box = el("div", "answer"), inp = el("input", "answer-in"), btn = el("button", "small", "Record decision");
-      inp.type = "text"; inp.id = "d-" + r.id; inp.maxLength = 1000; inp.placeholder = "Your decision"; inp.setAttribute("aria-label", "Your decision for " + (r.code || r.title));
-      inp.addEventListener("blur", function () { if (dirty && !inp.value) { dirty = false; render(); } });
-      btn.type = "button";
-      btn.addEventListener("click", function () { var v = inp.value.trim(); if (!v) { inp.focus(); return; } dirty = false; save("items/" + r.id, r.id, { status: "decided", outcome: v, by: "owner", decidedAt: new Date().toISOString(), decidedOnPage: true }); });
-      box.appendChild(inp); box.appendChild(btn); text.appendChild(box);
-    }
-    if (r.kind === "decision" && r.status === "open") tags.appendChild(el("span", "tag warn", "Needs a decision"));
-    else if (s[0]) tags.appendChild(el("span", "tag " + s[1], (r.status === "decided" || r.status === "merged") && r.outcome ? r.outcome : r.status === "verified" && r.verifiedOnPage ? "Verified by hand" : s[0]));
-    if (r.kind === "decision" && r.by === "agent" && r.status === "decided") tags.appendChild(el("span", "tag", "Chosen by the agent"));
-    if (SURE[r.sure]) tags.appendChild(el("span", "tag", SURE[r.sure]));
-    if (r.links && r.links.length) tags.appendChild(el("span", "tag", (r.kind === "task" || r.kind === "design" ? "Serves " : "Linked to ") + r.links.join(", ")));
-    if (r.change) tags.appendChild(el("span", "tag", "From " + r.change));
-    if (tags.childNodes.length) text.appendChild(tags);
-    li.appendChild(lead); li.appendChild(el("span", "code", r.code || "new")); li.appendChild(text);
+  function card(r) {
+    var s = state(r), now = new Date().toISOString(), li = el("li", s), top = el("div", "top"), act = el("div", "act");
+    top.appendChild(el("span", "code", r.code || "")); top.appendChild(el("span", "title", r.title || ""));
+    top.appendChild(s === "verified" ? el("span", "tag good", r.verifiedOnPage ? "Verified by hand" : "Verified")
+      : s === "done" ? el("span", "tag warn", "Done, not verified")
+      : el("span", "tag", r.status && r.status !== "open" ? String(r.status).replace(/_/g, " ") : "Open"));
+    li.appendChild(top);
+    if (r.goal) li.appendChild(line("Goal:", r.goal));
+    li.appendChild(r.verify ? line("Check:", r.verify) : line("Check:", "none named yet", "missing"));
+    if (r.evidence) li.appendChild(line("Evidence:", r.evidence));
+    else if (s === "done") li.appendChild(line("Evidence:", "none recorded. The checks have not been run.", "missing"));
+    else if (s === "verified") li.appendChild(line("Evidence:", "none recorded." + (r.verifiedOnPage ? " Marked verified by hand on this page." : ""), "missing"));
+    act.appendChild(button("Done", s !== "open", r, s === "open"
+      ? { status: "done", doneOnPage: true, doneAt: now }
+      : { status: "open", doneOnPage: false, doneAt: "", verifiedOnPage: false, verifiedAt: "" }));
+    act.appendChild(button("Verified", s === "verified", r, s === "verified"
+      ? { status: "done", verifiedOnPage: false, verifiedAt: "" }
+      : { status: "verified", verifiedOnPage: true, verifiedAt: now, doneAt: r.doneAt || now }));
+    li.appendChild(act);
     return li;
   }
   function render() {
-    var act = document.activeElement;
-    if (act && act.classList && act.classList.contains("answer-in") && act.value) { dirty = true; return; }
-    var list = $("list"), keep = act && act.id, q = $("search").value.trim().toLowerCase(), kind = $("kind").value, shown = 0;
+    var keep = document.activeElement && document.activeElement.id, list = $("list"), n = { open: 0, done: 0, verified: 0 };
+    var tasks = rows.filter(function (r) { return (!r.kind || r.kind === "task") && !HIDDEN[r.status]; })
+      .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
     list.textContent = "";
-    var known = {}, all = cycles.slice().sort(byOrder);
-    all.forEach(function (c) { known[c.id] = true; });
-    if (rows.some(function (r) { return !known[r.cycle]; })) all.push({ id: "", title: "Not yet assigned to a cycle", summary: "Requests and rows that have not been analysed yet.", loose: true });
-    all.forEach(function (c) {
-      var mine = rows.filter(function (r) { return c.loose ? !known[r.cycle] : r.cycle === c.id; }).sort(byOrder);
-      var rel = related(mine), vis = mine.filter(function (r) { return matches(r, q, kind, rel); });
-      var plain = filter === "all" && !q && !kind, pend = !c.loose && gatePending(c);
-      if (!vis.length && !plain && !(filter === "you" && pend && !q && !kind)) return;
-      shown += vis.length + 1;
-      var sec = el("section", "cycle"), head = el("div", "head"), tasks = mine.filter(function (r) { return r.kind === "task" && st(r)[3] !== true; });
-      head.appendChild(el("h2", "", c.title || c.id));
-      var bits = [];
-      if (PHASE[c.phase]) bits.push(PHASE[c.phase]);
-      if (tasks.length) bits.push(tasks.filter(function (r) { return r.status === "verified"; }).length + " of " + tasks.length + " tasks verified");
-      var crit = [], pass = 0; mine.forEach(function (r) { if (r.kind === "requirement" && st(r)[3] !== true) (r.criteria || []).forEach(function (x) { crit.push(x); if (x.result === "pass") pass++; }); });
-      if (crit.length && (c.phase === "acceptance" || c.phase === "done")) bits.push(pass + " of " + crit.length + " criteria passed");
-      head.appendChild(el("span", "", bits.join(" · ")));
-      sec.appendChild(head);
-      if (c.goal) sec.appendChild(proof("Goal:", c.goal));
-      if (c.summary) sec.appendChild(el("p", "sub", c.summary));
-      if (!c.loose) {
-        var gs = el("div", "gates"), g = c.gates || {};
-        if (c.approval != null || !c.gates) {
-          var a = c.approval || "", abox = el("div", "gate " + a);
-          if (a === "pending" && c.card) sec.appendChild(el("pre", "card", c.card));
-          abox.appendChild(el("b", "", "What done means"));
-          abox.appendChild(el("span", "state", a === "approved" ? "approved" : a === "pending" ? "waiting for your approval" : a === "skipped" ? "skipped" : "not agreed yet"));
-          if (a === "pending" && canWrite) {
-            var ab = el("button", "small primary", "Approve"); ab.type = "button"; ab.id = "g-" + c.id; ab.disabled = !!busy[c.id];
-            ab.addEventListener("click", function () { save("cycles/" + c.id, c.id, { approval: "approved", approvedAt: new Date().toISOString(), approvedOnPage: true }); });
-            abox.appendChild(ab);
-          }
-          gs.appendChild(abox);
-          if (c.approvalNote) g = { note: c.approvalNote };
-        } else GATES.forEach(function (x) {
-          var v = g[x[0]] || "", box = el("div", "gate " + v);
-          box.appendChild(el("b", "", x[1]));
-          box.appendChild(el("span", "state", v === "approved" ? "approved" : v === "pending" ? "waiting for your approval" : v === "skipped" ? "skipped" : "not reached"));
-          if (v === "pending" && canWrite) {
-            var b = el("button", "small primary", "Approve"); b.type = "button"; b.id = "g-" + c.id + "-" + x[0]; b.disabled = !!busy[c.id];
-            b.addEventListener("click", function () { var n = {}; Object.keys(g).forEach(function (k) { n[k] = g[k]; }); n[x[0]] = "approved"; var p = { gates: n }; p[x[0] + "ApprovedAt"] = new Date().toISOString(); save("cycles/" + c.id, c.id, p); });
-            box.appendChild(b);
-          }
-          gs.appendChild(box);
-        });
-        sec.appendChild(gs);
-        if (g.note) sec.appendChild(el("p", "sub", g.note));
-        if (plain && c.reviews) sec.appendChild(proof("Reviewed:", c.reviews));
-        if (plain) docs.filter(function (d) { return d.cycle === c.id; }).sort(byOrder).forEach(function (d) {
-          var det = el("details"); det.appendChild(el("summary", "", d.title || DOCS[d.type] || "Document")); det.appendChild(el("pre", "", d.body || "")); sec.appendChild(det);
-        });
-      }
-      KINDS.forEach(function (k) {
-        var part = vis.filter(function (r) { return r.kind === k[0]; });
-        if (!part.length) return;
-        sec.appendChild(el("h3", "", k[1]));
-        var ul = el("ul"); part.forEach(function (r) { ul.appendChild(rowEl(r)); }); sec.appendChild(ul);
-      });
-      var other = vis.filter(function (r) { return !KINDS.some(function (k) { return k[0] === r.kind; }); });
-      if (other.length) { sec.appendChild(el("h3", "", "Other")); var u2 = el("ul"); other.forEach(function (r) { u2.appendChild(rowEl(r)); }); sec.appendChild(u2); }
-      list.appendChild(sec);
-    });
-    if (!shown) list.appendChild(el("p", "empty", rows.length || cycles.length ? (filter === "you" && !q && !kind ? "Nothing needs you right now." : "Nothing matches this view.") : "Nothing is planned yet. The goal and what done means appear here when they are drafted."));
+    if (tasks.length) { var ul = el("ul"); tasks.forEach(function (r) { n[state(r)]++; ul.appendChild(card(r)); }); list.appendChild(ul); }
+    else list.appendChild(el("p", "empty", "No tasks yet. They appear here when the work is split up."));
     var t = $("tally"); t.textContent = "";
-    if (rows.length || cycles.length) [
-      ["need you", rows.filter(needsYou).length + cycles.filter(gatePending).length],
-      ["open tasks", rows.filter(function (r) { return r.kind === "task" && (r.status === "open" || r.status === "review"); }).length],
-      ["done, not verified", rows.filter(function (r) { return r.kind === "task" && r.status === "done"; }).length],
-      ["tasks verified", rows.filter(function (r) { return r.kind === "task" && r.status === "verified"; }).length]
-    ].forEach(function (x) { var s = el("span"); s.appendChild(el("b", "", x[1])); s.appendChild(document.createTextNode(" " + x[0])); t.appendChild(s); });
+    [["open", n.open], ["done, not verified", n.done], ["verified", n.verified]].forEach(function (x) {
+      var s = el("span"); s.appendChild(el("b", "", x[1])); s.appendChild(document.createTextNode(" " + x[0])); t.appendChild(s);
+    });
     if (keep && $(keep)) $(keep).focus();
   }
-  function failed(e) {
-    if (e && e.code === "invalid_argument") { canWrite = false; $("add").hidden = true; note("You can read this plan but not change it. Ask its owner for Contributor access."); }
-    else note("That change was not saved. Check your connection and try again.");
-    render();
-  }
-  function save(path, key, data) {
-    if (!db || busy[key]) return;
-    busy[key] = true; note("");
-    db.doc(path).update(data).then(function () { delete busy[key]; render(); }, function (e) { delete busy[key]; failed(e); });
-  }
-  function plain(snap) { return snap.docs.map(function (x) { var v = x.data() || {}, r = {}; Object.keys(v).forEach(function (k) { r[k] = v[k]; }); r.id = x.id; return r; }); }
-  document.querySelectorAll("[data-f]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      filter = b.dataset.f;
-      document.querySelectorAll("[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+  if (!window.claude || !window.claude.use) { note("The tasks load when this page is open on claude.ai."); return; }
+  window.claude.use("db").then(function (d) {
+    if (!d) { note("The tasks are not available in this view. Sign in to claude.ai and open the page again."); return; }
+    db = d;
+    var timer = setTimeout(function () { note("The tasks cannot be reached yet. They will appear when the connection is back."); }, 10000);
+    d.collection("items").limit(1000).onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (canWrite) note(""); }
+      rows = snap.docs.map(function (x) { var v = x.data() || {}, r = {}; Object.keys(v).forEach(function (k) { r[k] = v[k]; }); r.id = x.id; return r; });
       render();
-    });
+    }, function () { clearTimeout(timer); note("The tasks stopped updating. Open the page again to continue."); });
   });
-  $("search").addEventListener("input", render);
-  $("kind").addEventListener("change", render);
-  $("add").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var title = $("a-title").value.trim(); if (!title || !db) return;
-    var n = Math.max.apply(null, [0].concat(rows.map(function (r) { return Number(r.order) || 0; }))) + 1;
-    $("a-msg").textContent = "Filing";
-    db.collection("items").add({ kind: "change", cycle: "", order: n, code: "", title: title, detail: $("a-detail").value.trim(), where: "", sure: "", status: "requested", outcome: "", links: [], requestedAt: new Date().toISOString() })
-      .then(function () { $("a-title").value = ""; $("a-detail").value = ""; $("a-msg").textContent = "Filed. It will be analysed in the next session."; }, function (e) { $("a-msg").textContent = ""; failed(e); });
-  });
-  function start() {
-    if (!window.claude || !window.claude.use) { note("The plan loads when this page is open on claude.ai."); return; }
-    window.claude.use("db").then(function (d) {
-      if (!d) { note("The plan is not available in this view. Sign in to claude.ai and open the page again."); return; }
-      db = d;
-      var timer = setTimeout(function () { note("The plan cannot be reached yet. It will appear here when the connection is back."); }, 10000);
-      function watch(name, put) {
-        d.collection(name).limit(1000).onSnapshot(function (snap) {
-          if (!snap.metadata.fromCache) { got[name] = true; if (got.items && got.cycles) { clearTimeout(timer); if (canWrite) note(""); } }
-          put(plain(snap)); $("add").hidden = !canWrite; render();
-        }, function () { clearTimeout(timer); note("The plan stopped updating. Open the page again to continue."); });
-      }
-      watch("items", function (x) { rows = x; });
-      watch("cycles", function (x) { cycles = x; });
-      watch("docs", function (x) { docs = x; });
-      d.doc("meta/project").onSnapshot(function (snap) {
-        if (!snap.exists) return; var v = snap.data() || {};
-        if (v.name) $("name").textContent = String(v.name);
-        if (v.summary) $("summary").textContent = String(v.summary);
-      }, function () {});
-    });
-  }
-  start();
 })();
 </script>
 </body>
