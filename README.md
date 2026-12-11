@@ -83,3 +83,7 @@ building, so that finished tasks get their evidence recorded.
 - How reliably it starts without being named has not been tested. Other planning skills can start on the same kind
   of request, so name it when you want this process.
 - It costs more than planning without it: in the test runs, roughly 15 to 25 percent more tokens.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The sources each skill draws on are credited in its `NOTICE.md`.
