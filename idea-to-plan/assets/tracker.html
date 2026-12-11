@@ -167,10 +167,28 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     if (r.status === "done") return "unverified";
     return s[2] ? "done" : "open";
   }
-  function matches(r, q, kind) {
+  function byStatus() { return filter === "open" || filter === "unverified" || filter === "done"; }
+  // The rows of a cycle that belong to its tasks in the chosen status: what those tasks serve, and what points at them.
+  function related(mine) {
+    var rel = {}, codes = {}, tcodes = {}, whole = false;
+    if (!byStatus()) return rel;
+    mine.forEach(function (t) {
+      if (t.kind !== "task" || stage(t) !== filter) return;
+      var ls = (t.links || []).concat(t.change ? [t.change] : []);
+      if (!ls.length) whole = true;
+      ls.forEach(function (c) { c = String(c); codes[c] = true; codes[c.split(".")[0]] = true; });
+      if (t.code) tcodes[t.code] = true;
+    });
+    mine.forEach(function (r) {
+      if (r.kind === "task" || st(r)[3]) return;
+      if (whole || codes[r.code] || (r.links || []).some(function (c) { return tcodes[c]; })) rel[r.id] = true;
+    });
+    return rel;
+  }
+  function matches(r, q, kind, rel) {
     if (kind && r.kind !== kind) return false;
     if (filter === "you" && !needsYou(r)) return false;
-    if ((filter === "open" || filter === "unverified" || filter === "done") && stage(r) !== filter) return false;
+    if (byStatus() && stage(r) !== filter && !(rel && rel[r.id])) return false;
     var crit = (r.criteria || []).map(function (c) { return [c.id, c.text, c.check, c.evidence].join(" "); }).join(" ");
     return !q || [r.code, r.title, r.goal, r.detail, r.where, r.outcome, r.verify, r.evidence, crit].join(" ").toLowerCase().indexOf(q) >= 0;
   }
@@ -247,7 +265,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     if (rows.some(function (r) { return !known[r.cycle]; })) all.push({ id: "", title: "Not yet assigned to a cycle", summary: "Requests and rows that have not been analysed yet.", loose: true });
     all.forEach(function (c) {
       var mine = rows.filter(function (r) { return c.loose ? !known[r.cycle] : r.cycle === c.id; }).sort(byOrder);
-      var vis = mine.filter(function (r) { return matches(r, q, kind); });
+      var rel = related(mine), vis = mine.filter(function (r) { return matches(r, q, kind, rel); });
       var plain = filter === "all" && !q && !kind, pend = !c.loose && gatePending(c);
       if (!vis.length && !plain && !(filter === "you" && pend && !q && !kind)) return;
       shown += vis.length + 1;

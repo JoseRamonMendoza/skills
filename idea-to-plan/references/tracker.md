@@ -118,6 +118,10 @@ requirement without criteria). **Not verified** is a task that is `done` and a r
 all passed. **Verified** is a task `verified`, a requirement whose criteria all passed, a decision `decided` and a
 change `merged`. Superseded and rejected rows show only under Everything.
 
+A status view also shows the rows that belong to its tasks, whatever their own status: the rows a listed task
+names in `links` (a criterion id such as `R1.1` counts for `R1`) or `change`, and the rows whose `links` name
+the task. So keep every task's `links` filled: a task with no links pulls in every row of its cycle.
+
 **`docs/<cycle>-<type>`**: the working documents, as plain text in `body`. Fields: `cycle`, `type` (brief,
 design, plan), `title`, `body`, `order`. The brief holds the why, the goal, in and out, and the assumptions; the
 requirements themselves are the rows, not a document. The project-wide design lives at `docs/project-design`
