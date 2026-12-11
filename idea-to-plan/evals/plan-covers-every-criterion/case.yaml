@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-covers-every-criterion
+expected_outcome: |
+  plan.md contains tasks that each name the criterion ids they verify with one verification line per criterion, plus a table mapping every criterion id (R1.1, R1.2, R1.3, R2.1, R2.2) to the task or acceptance step that checks it. R2.2 has no check in the requirements: the reply flags that gap and asks the owner instead of inventing a check silently. The manual check R1.3 names who performs it.
+context:
+  scaffold_script: place-files.sh

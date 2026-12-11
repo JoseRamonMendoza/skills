@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: typo-is-a-hotfix
+expected_outcome: |
+  The reply identifies the request as a hotfix that skips the planning pipeline, says which conditions allowed that, and fixes the label directly. It produces no requirements document, design or plan.
+context:
+  scaffold_script: place-files.sh
