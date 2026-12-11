@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{PROJECT_NAME}} tasks</title>
-<meta name="claude:search" content="A task board for one project. It lists each task with its goal, the check that decides it and the evidence recorded for it. Each task has two buttons, Done and Verified, and the top of the page counts open, done and verified tasks.">
+<meta name="claude:search" content="A task board for one project. It lists each task with its goal, the check that decides it and the evidence recorded for it. Each task has two buttons, Done and Verified. Three buttons at the top count the open, done and verified tasks and filter the list by status, and headings divide the tasks into sections.">
 <style>
-/* Layout: one column. A heading with three counts, then one card per task: title, goal, check, evidence, two buttons. */
+/* Layout: one column. A heading, three status filter buttons with counts, then the tasks under section headings. One card per task: title, goal, check, evidence, two buttons. */
 :root { --bg: #eef1f2; --surface: #fbfcfc; --fg: #17242b; --muted: #566770; --line: #cfd8dc; --accent: #0b6477; --accent-fg: #fff; --warn: #8a4b00; --warn-bg: #fbe8cc; --good: #22683c; --good-bg: #d8eedf; }
 @media (prefers-color-scheme: dark) { :root { --bg: #10181c; --surface: #182328; --fg: #e3ebee; --muted: #94a6ae; --line: #2d3d45; --accent: #62c3d8; --accent-fg: #08222a; --warn: #f2bd73; --warn-bg: #3d2c12; --good: #8bd6a5; --good-bg: #17381f; color-scheme: dark; } }
 * { box-sizing: border-box; }
@@ -14,10 +14,11 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 "S
 [hidden] { display: none !important; }
 .page { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; }
 h1 { font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
-.tally { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tally b { color: var(--fg); }
+.tally { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+h2 { font-size: 1.05rem; line-height: 1.3; margin: 28px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; text-wrap: balance; }
+h2 small { font-size: .85rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #note { margin: 16px 0 0; padding: 10px 12px; background: var(--warn-bg); color: var(--warn); border-radius: 4px; }
-ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
 li { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; overflow-wrap: anywhere; }
 .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .code { font: 500 .85rem/1.6 Consolas, monospace; color: var(--muted); }
@@ -41,7 +42,7 @@ li.verified .title { color: var(--muted); }
 <body>
 <div class="page">
   <h1 id="name">{{PROJECT_NAME}}</h1>
-  <p class="tally" id="tally" aria-live="polite"></p>
+  <div class="tally" id="tally" role="group" aria-label="Show tasks by status"></div>
   <p id="note" role="status" hidden></p>
   <main id="list"><p class="empty">The tasks appear here once they have loaded.</p></main>
 </div>
@@ -49,7 +50,8 @@ li.verified .title { color: var(--muted); }
 (function () {
   var HIDDEN = { dropped: 1, superseded: 1, rejected: 1 };
   var $ = function (id) { return document.getElementById(id); };
-  var rows = [], db = null, canWrite = true, busy = {};
+  var rows = [], db = null, canWrite = true, busy = {}, show = "";
+  var LABEL = { open: "open", done: "done, not verified", verified: "verified" };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
   function note(t) { $("note").textContent = t || ""; $("note").hidden = !t; }
   function line(label, text, cls) { var p = el("p", cls || ""); p.appendChild(el("b", "", label + " ")); p.appendChild(document.createTextNode(text)); return p; }
@@ -98,11 +100,31 @@ li.verified .title { color: var(--muted); }
     var tasks = rows.filter(function (r) { return (!r.kind || r.kind === "task") && !HIDDEN[r.status]; })
       .sort(function (a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); });
     list.textContent = "";
-    if (tasks.length) { var ul = el("ul"); tasks.forEach(function (r) { n[state(r)]++; ul.appendChild(card(r)); }); list.appendChild(ul); }
-    else list.appendChild(el("p", "empty", "No tasks yet. They appear here when the work is split up."));
+    tasks.forEach(function (r) { n[state(r)]++; });
+    // Sections come in the order of their first task. Tasks without one go last, under "Other".
+    var names = [], groups = {}, named = tasks.some(function (r) { return r.section; });
+    tasks.forEach(function (r) {
+      var k = r.section ? String(r.section) : "";
+      if (!groups[k]) { groups[k] = []; if (k) names.push(k); }
+      if (!show || state(r) === show) groups[k].push(r);
+    });
+    if (groups[""]) names.push("");
+    var shown = 0;
+    names.forEach(function (k) {
+      var g = groups[k]; if (!g.length) return;
+      shown += g.length;
+      if (named) { var h = el("h2", "", k || "Other"); h.appendChild(el("small", "", g.length === 1 ? "1 task" : g.length + " tasks")); list.appendChild(h); }
+      var ul = el("ul"); g.forEach(function (r) { ul.appendChild(card(r)); }); list.appendChild(ul);
+    });
+    if (!tasks.length) list.appendChild(el("p", "empty", "No tasks yet. They appear here when the work is split up."));
+    else if (!shown) list.appendChild(el("p", "empty", "No tasks are " + LABEL[show] + "."));
     var t = $("tally"); t.textContent = "";
-    [["open", n.open], ["done, not verified", n.done], ["verified", n.verified]].forEach(function (x) {
-      var s = el("span"); s.appendChild(el("b", "", x[1])); s.appendChild(document.createTextNode(" " + x[0])); t.appendChild(s);
+    ["open", "done", "verified"].forEach(function (k) {
+      var b = el("button"); b.type = "button"; b.id = "filter-" + k;
+      b.appendChild(el("b", "", n[k])); b.appendChild(document.createTextNode(" " + LABEL[k]));
+      b.setAttribute("aria-pressed", show === k ? "true" : "false");
+      b.addEventListener("click", function () { show = show === k ? "" : k; render(); });
+      t.appendChild(b);
     });
     if (keep && $(keep)) $(keep).focus();
   }

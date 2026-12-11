@@ -46,8 +46,9 @@ only when the request contradicts something the project has written down.
 
 ### The task board
 
-A live page on claude.ai that lists the tasks, each with its goal, its check and its evidence, and two buttons:
-**Done** and **Verified**. A task the owner marks verified stays verified. Requirements and decisions are not
+A live page on claude.ai that lists the tasks under section headings, each with its goal, its check and its
+evidence, and two buttons: **Done** and **Verified**. Three buttons at the top (open; done, not verified;
+verified) count the tasks and filter the list by status. A task the owner marks verified stays verified. Requirements and decisions are not
 on the page; they stay in the files, where git keeps their history. Without artifact publishing the tasks go
 in `docs/plan/tasks.md`.
 

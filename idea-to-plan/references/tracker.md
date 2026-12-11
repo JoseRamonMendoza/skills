@@ -1,7 +1,8 @@
 # The task board
 
-A live page that lists the project's tasks. Each task shows its goal, its check and its evidence, and has two
-buttons: Done and Verified. Nothing else is on it.
+A live page that lists the project's tasks under section headings. Each task shows its goal, its check and
+its evidence, and has two buttons: Done and Verified. Three buttons at the top (open; done, not verified;
+verified) count the tasks and filter the list by status. Nothing else is on it.
 
 ## Finding it
 
@@ -37,6 +38,7 @@ Collection `items`, one document per task, id = its code (`T1`, `T2`, ...).
 | `verify` | the check or checks that decide it, one per line; name the requirement where there is one (`R3: python -m unittest`) |
 | `status` | `open`, `done` or `verified` |
 | `evidence` | what was run and what came back; for a check not run: which, why, who must run it |
+| `section` | the heading the task sits under: the feature or piece of work it belongs to, in a few words. Use the same text for every task of that section. Sections appear in the order of their first task; tasks without one go under "Other" |
 | `order` | a number; the page sorts by it |
 
 Write a task before starting it. When it is finished, set `status` and `evidence` in the same turn. Set
