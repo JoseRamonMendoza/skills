@@ -1,8 +1,8 @@
 # Verifying work and accepting a cycle
 
 An agent working through tasks needs a clear signal that it is finished. Without one it stops when the code
-looks plausible, which is guessing. The requirements and the plan already say how each thing is checked; this
-file is about actually doing it and recording what happened.
+looks plausible, which is guessing. Each task has a goal and a Verify block, and each criterion has a check;
+this file is about actually running them and recording what happened.
 
 ## Finishing a task: done is not verified
 
@@ -15,7 +15,9 @@ A task has two separate facts, and the tracker keeps them apart:
 
 To finish a task:
 
-1. Run each line of its Verify block, exactly as written. Do not substitute an easier check.
+1. Run each line of its Verify block, exactly as written. Do not substitute an easier check. Then read the
+   task's goal once more: if the lines pass and the goal is plainly not met, the check is wrong (see the end of
+   this file).
 2. Record the result in the row's `evidence` field: what was run and what came back, per criterion id.
 
    ```
@@ -53,13 +55,14 @@ were left for the end on purpose. Set the cycle's phase to `acceptance` and walk
    | `fail` | the check was run and did not pass; evidence recorded |
    | `unchecked` | the check could not be run; the evidence says why and who must run it |
 
-4. Report to the owner: how many passed, each failure with its evidence, each unchecked criterion with what
-   is needed to check it.
+4. Report to the owner in a few lines: how many passed, each failure with one line of evidence, and each
+   unchecked criterion with what is needed to check it and who can do it. Passed criteria are a count, not a
+   list; the evidence for each is on the tracker.
 
 The cycle's phase becomes `done` only when every criterion is `pass`, or the owner has explicitly accepted the
 remaining `fail` and `unchecked` ones. Record that acceptance and its reason on the cycle, so the gap stays
 visible. A failure is handled like any finding from the build: fix it under the existing task if it is a slip,
-open a change if it is a flaw in the design or the requirement.
+open a change if it is a flaw in the design or a criterion.
 
 ## When a check turns out to be wrong
 

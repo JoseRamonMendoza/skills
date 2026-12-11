@@ -7,7 +7,7 @@
 <meta name="claude:search" content="{{SEARCH_DESCRIPTION}}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one working column, sticky filter bar; one block per cycle holding its gates, documents and rows grouped by kind. */
+/* Layout: one working column, sticky filter bar, opening on what needs the owner; one block per cycle holding its goal, approval, documents and rows grouped by kind. */
 :root {
   --bg: #eef1f2; --surface: #fbfcfc; --fg: #17242b; --muted: #566770; --line: #cfd8dc;
   --accent: #0b6477; --accent-fg: #ffffff; --warn: #8a4b00; --warn-bg: #fbe8cc; --crit: #a3222b; --crit-bg: #f9dcdd;
@@ -53,6 +53,7 @@ section.cycle { margin-top: 28px; padding: 16px 16px 6px; background: var(--cycl
 .gates { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .gate { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; font-size: .9rem; }
 .gate b { font-weight: 600; }
+.card { margin: 12px 0 0; padding: 12px; background: var(--surface); border: 1px solid var(--warn); border-radius: 4px; font: 400 .95rem/1.55 var(--body); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
 .gate.pending { border-color: var(--warn); }
 .gate .state { color: var(--muted); }
 .gate.approved .state { color: var(--good); }
@@ -105,8 +106,8 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="Show">
-      <button id="f-all" type="button" data-f="all" aria-pressed="true">All</button>
-      <button id="f-you" type="button" data-f="you" aria-pressed="false">Needs you</button>
+      <button id="f-you" type="button" data-f="you" aria-pressed="true">Needs you</button>
+      <button id="f-all" type="button" data-f="all" aria-pressed="false">Everything</button>
       <button id="f-open" type="button" data-f="open" aria-pressed="false">Open tasks</button>
       <button id="f-unverified" type="button" data-f="unverified" aria-pressed="false">Not verified</button>
       <button id="f-done" type="button" data-f="done" aria-pressed="false">Verified</button>
@@ -135,7 +136,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 (function () {
   var KINDS = [["change", "Changes"], ["decision", "Decisions"], ["requirement", "Requirements"], ["design", "Design parts"], ["task", "Tasks"]];
   var GATES = [["requirements", "Requirements"], ["design", "Design"], ["plan", "Plan"]];
-  var PHASE = { discovery: "Discovery", requirements: "Requirements", design: "Design", plan: "Planning", build: "Building", acceptance: "Acceptance", done: "Done" };
+  var PHASE = { discovery: "Discovery", agreement: "Agreeing what done means", planning: "Planning", requirements: "Requirements", design: "Design", plan: "Planning", build: "Building", acceptance: "Acceptance", done: "Done" };
   var RESULT = { pass: ["Passed", "good"], fail: ["Failed", "crit"], unchecked: ["Could not be checked", "warn"] };
   var DOCS = { brief: "Brief", requirements: "Requirements", delta: "Requirement changes", design: "Design", plan: "Plan" };
   var SURE = { confirmed: "Confirmed", inferred: "Inferred from code", assumed: "Assumption, not confirmed" };
@@ -147,15 +148,15 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     merged: ["Merged into the plan", "good", true], rejected: ["Rejected", "", true, true]
   };
   var $ = function (id) { return document.getElementById(id); };
-  var rows = [], cycles = [], docs = [], filter = "all", db = null, canWrite = true, busy = {}, dirty = false, got = {};
+  var rows = [], cycles = [], docs = [], filter = "you", db = null, canWrite = true, busy = {}, dirty = false, got = {};
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
   function note(t) { $("note").textContent = t || ""; $("note").hidden = !t; }
   function st(r) { return STATUS[r.status] || ["", ""]; }
   function needsYou(r) {
     return r.status === "review" || r.status === "requested" || (r.kind === "decision" && r.status === "open") ||
-      (r.status === "proposed" && r.kind !== "task") || (r.kind === "change" && r.status === "open");
+      (r.kind === "change" && r.status === "open");
   }
-  function gatePending(c) { var g = c.gates || {}; return GATES.some(function (x) { return g[x[0]] === "pending"; }); }
+  function gatePending(c) { var g = c.gates || {}; return c.approval === "pending" || GATES.some(function (x) { return g[x[0]] === "pending"; }); }
   function matches(r, q, kind) {
     if (kind && r.kind !== kind) return false;
     if (filter === "you" && !needsYou(r)) return false;
@@ -163,7 +164,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     if (filter === "unverified" && !(r.kind === "task" && r.status === "done")) return false;
     if (filter === "done" && !(r.status === "verified" || r.status === "decided" || r.status === "merged")) return false;
     var crit = (r.criteria || []).map(function (c) { return [c.id, c.text, c.check, c.evidence].join(" "); }).join(" ");
-    return !q || [r.code, r.title, r.detail, r.where, r.outcome, r.verify, r.evidence, crit].join(" ").toLowerCase().indexOf(q) >= 0;
+    return !q || [r.code, r.title, r.goal, r.detail, r.where, r.outcome, r.verify, r.evidence, crit].join(" ").toLowerCase().indexOf(q) >= 0;
   }
   function proof(label, text, cls) { var p = el("p", "proof" + (cls ? " " + cls : "")); p.appendChild(el("b", "", label + " ")); p.appendChild(document.createTextNode(text)); return p; }
   function byOrder(a, b) { return (Number(a.order) || 0) - (Number(b.order) || 0); }
@@ -175,6 +176,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       lead.addEventListener("change", function () { save("items/" + r.id, r.id, { status: lead.checked ? "done" : "open", evidence: "", doneOnPage: lead.checked, doneAt: lead.checked ? new Date().toISOString() : "" }); });
       var lab = el("label", "title", r.title); lab.htmlFor = lead.id; text.appendChild(lab);
     } else { lead = el("span"); text.appendChild(el("div", "title", r.title)); }
+    if (r.kind === "task" && r.goal) text.appendChild(proof("Goal:", r.goal));
     if (r.detail) text.appendChild(el("p", "detail", r.detail));
     if (r.where) text.appendChild(el("p", "where", r.where));
     if (r.kind === "requirement" && r.criteria && r.criteria.length) {
@@ -201,11 +203,12 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       inp.type = "text"; inp.id = "d-" + r.id; inp.maxLength = 1000; inp.placeholder = "Your decision"; inp.setAttribute("aria-label", "Your decision for " + (r.code || r.title));
       inp.addEventListener("blur", function () { if (dirty && !inp.value) { dirty = false; render(); } });
       btn.type = "button";
-      btn.addEventListener("click", function () { var v = inp.value.trim(); if (!v) { inp.focus(); return; } dirty = false; save("items/" + r.id, r.id, { status: "decided", outcome: v, decidedAt: new Date().toISOString(), decidedOnPage: true }); });
+      btn.addEventListener("click", function () { var v = inp.value.trim(); if (!v) { inp.focus(); return; } dirty = false; save("items/" + r.id, r.id, { status: "decided", outcome: v, by: "owner", decidedAt: new Date().toISOString(), decidedOnPage: true }); });
       box.appendChild(inp); box.appendChild(btn); text.appendChild(box);
     }
     if (r.kind === "decision" && r.status === "open") tags.appendChild(el("span", "tag warn", "Needs a decision"));
     else if (s[0]) tags.appendChild(el("span", "tag " + s[1], (r.status === "decided" || r.status === "merged") && r.outcome ? r.outcome : s[0]));
+    if (r.kind === "decision" && r.by === "agent" && r.status === "decided") tags.appendChild(el("span", "tag", "Chosen by the agent"));
     if (SURE[r.sure]) tags.appendChild(el("span", "tag", SURE[r.sure]));
     if (r.links && r.links.length) tags.appendChild(el("span", "tag", (r.kind === "task" || r.kind === "design" ? "Serves " : "Linked to ") + r.links.join(", ")));
     if (r.change) tags.appendChild(el("span", "tag", "From " + r.change));
@@ -236,10 +239,23 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       if (crit.length && (c.phase === "acceptance" || c.phase === "done")) bits.push(pass + " of " + crit.length + " criteria passed");
       head.appendChild(el("span", "", bits.join(" · ")));
       sec.appendChild(head);
+      if (c.goal) sec.appendChild(proof("Goal:", c.goal));
       if (c.summary) sec.appendChild(el("p", "sub", c.summary));
       if (!c.loose) {
         var gs = el("div", "gates"), g = c.gates || {};
-        GATES.forEach(function (x) {
+        if (c.approval != null || !c.gates) {
+          var a = c.approval || "", abox = el("div", "gate " + a);
+          if (a === "pending" && c.card) sec.appendChild(el("pre", "card", c.card));
+          abox.appendChild(el("b", "", "What done means"));
+          abox.appendChild(el("span", "state", a === "approved" ? "approved" : a === "pending" ? "waiting for your approval" : a === "skipped" ? "skipped" : "not agreed yet"));
+          if (a === "pending" && canWrite) {
+            var ab = el("button", "small primary", "Approve"); ab.type = "button"; ab.id = "g-" + c.id; ab.disabled = !!busy[c.id];
+            ab.addEventListener("click", function () { save("cycles/" + c.id, c.id, { approval: "approved", approvedAt: new Date().toISOString(), approvedOnPage: true }); });
+            abox.appendChild(ab);
+          }
+          gs.appendChild(abox);
+          if (c.approvalNote) g = { note: c.approvalNote };
+        } else GATES.forEach(function (x) {
           var v = g[x[0]] || "", box = el("div", "gate " + v);
           box.appendChild(el("b", "", x[1]));
           box.appendChild(el("span", "state", v === "approved" ? "approved" : v === "pending" ? "waiting for your approval" : v === "skipped" ? "skipped" : "not reached"));
@@ -252,7 +268,8 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
         });
         sec.appendChild(gs);
         if (g.note) sec.appendChild(el("p", "sub", g.note));
-        if (plain || filter === "you") docs.filter(function (d) { return d.cycle === c.id; }).sort(byOrder).forEach(function (d) {
+        if (plain && c.reviews) sec.appendChild(proof("Reviewed:", c.reviews));
+        if (plain) docs.filter(function (d) { return d.cycle === c.id; }).sort(byOrder).forEach(function (d) {
           var det = el("details"); det.appendChild(el("summary", "", d.title || DOCS[d.type] || "Document")); det.appendChild(el("pre", "", d.body || "")); sec.appendChild(det);
         });
       }
@@ -266,7 +283,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       if (other.length) { sec.appendChild(el("h3", "", "Other")); var u2 = el("ul"); other.forEach(function (r) { u2.appendChild(rowEl(r)); }); sec.appendChild(u2); }
       list.appendChild(sec);
     });
-    if (!shown) list.appendChild(el("p", "empty", rows.length || cycles.length ? "Nothing matches this view." : "Nothing is planned yet. The first requirements appear here when they are drafted."));
+    if (!shown) list.appendChild(el("p", "empty", rows.length || cycles.length ? (filter === "you" && !q && !kind ? "Nothing needs you right now." : "Nothing matches this view.") : "Nothing is planned yet. The goal and what done means appear here when they are drafted."));
     var t = $("tally"); t.textContent = "";
     if (rows.length || cycles.length) [
       ["need you", rows.filter(needsYou).length + cycles.filter(gatePending).length],

@@ -1,8 +1,12 @@
 # Design
 
-The design says how the approved requirements will be met: which parts exist, what each is responsible for, and
-how they talk to each other. It should be short. A design for code nobody has touched yet is a hypothesis, so
-write what is needed to plan from and expect the build to correct it.
+The design says how the agreed criteria will be met: which parts exist, what each is responsible for, and how
+they talk to each other. It should be short. A design for code nobody has touched yet is a hypothesis, so write
+what is needed to plan from and expect the build to correct it.
+
+The design is yours to write and decide. Its readers are the planner, the builder and the next session, not the
+owner. The owner is brought in only for the decisions that are theirs (`SKILL.md`, "What the owner approves"),
+each as a decision card. They are never asked to read the document in order to find those decisions.
 
 ## Two kinds of record
 
@@ -16,20 +20,20 @@ Keep them separate, because they answer different questions:
 
 A choice deserves its own decision row when it adds or removes a technology or dependency, changes an interface
 other parts or tools rely on, or contradicts a rule the project had. Smaller choices stay as lines in the design.
+Every decision row says who made it: `by: owner` or `by: agent`. A decision you made is as binding on later
+sessions as one the owner made, and the owner can overturn it at any time.
 
 ## Approaches first
 
-Before writing the design, put the ways of building it in a message of their own:
-
 1. Come up with several real alternatives. Drop the weak ones: any that work against why the owner wants this,
    and any the existing code rules out.
-2. Sketch the two or three that remain, concretely enough to picture, grounded in what the project already
-   does, with what each trades off.
-3. Recommend one and say why. Ask which way to go. If they handed you the technical choices, say you will go
-   with your pick.
-
-If there is honestly one sensible way, say so and explain why the others do not fit. In an existing codebase,
-build on what it already uses; a new pattern needs a reason.
+2. If one remains, or the survivors differ only in things the owner would not notice, pick, and record the
+   choice and the reason as a decision by you. In an existing codebase, build on what it already uses; a new
+   pattern needs a reason.
+3. If two or three remain that differ in something the owner would care about, or the choice is hard to undo,
+   that is a decision card: each option with what it gives and what it costs, and your recommendation. Wait for
+   the answer before writing the design. If they handed you the technical choices, tell them your pick in the
+   start card and go on.
 
 ## The design document
 
@@ -41,11 +45,11 @@ Sections, each as long as it needs to be and no longer:
 ## Overview
 Two or three sentences: what this is, what it is not.
 
-## Approaches
-The options considered, what each trades off, which was chosen and why.
+## Approach
+What was chosen and why; the alternatives dropped, one line each.
 
 ## Parts and boundaries
-- <part>: <responsibility>; depends on <what>; never touches <what>.
+- <part>: <responsibility>; depends on <what>; never touches <what>; serves <R1, R3>.
 
 ## Interfaces
 The exact contracts between parts: names, inputs, outputs, errors. This is where parts meet, so be precise.
@@ -63,26 +67,12 @@ What could make this design wrong, and the cheapest way to find out early.
 R1 → <part(s)>;  R2 → <part(s)>;  …
 ```
 
-Each part also becomes a **design row** on the tracker (`A1`, `A2`, …), linked to the requirements it serves, so
-a later change can point at exactly what it affects.
+The parts live in this document, not as rows of their own. (A tracker made by an earlier version of this skill
+may have design rows, `A1`, `A2`, …; leave them, and treat them like any other row.)
 
-For a second or later cycle, do not write a second design. Extend the project's design document and add rows.
+For a second or later cycle, do not write a second design. Extend the project's design document.
 
-## Fresh-eyes check (project-sized work)
-
-Before showing the design to the owner, have someone with no context try to plan from it. If you can start a
-subagent, give it only the requirements and the design and ask: "List every question you would have to ask
-before you could break this into tasks." Without subagents, reread it yourself as that builder.
-
-Sort the questions:
-
-- **Already answered** by the conversation or the code: put the answer in the document.
-- **Minor**: a sensible builder could settle it without changing what gets built. Settle it and mark it in the
-  document as your call.
-- **The owner's**: only they can answer and the answer changes what gets built. Bring these in one message, most
-  important first. This is the only round of questions the check produces.
-
-## Check before Gate 2
+## Check it
 
 - Every approved requirement appears in the coverage section.
 - No part exists that serves no requirement.
@@ -90,8 +80,11 @@ Sort the questions:
 - Existing data and existing users of changed interfaces are accounted for.
 - The risks section says how each unknown gets tested early.
 
-## Gate 2
+Then run the Builder review (`references/reviewers.md`) and sort what comes back. Questions that are the
+owner's go out as decision cards, in one message. Everything else you fix or decide.
 
-Show the owner: the chosen approach and why, the parts and their boundaries, the decisions made (theirs and
-yours, labelled), and the risks. Ask for approval of that. On approval, set the design rows and decisions to
-approved or decided and the cycle's design gate to approved.
+## When the design is settled
+
+Save the document to the tracker, record the decisions (theirs and yours), and go on to the plan. There is no
+approval stop here unless the owner asked for one; in that case add a decision row "Approve the design" with a
+five-line summary and wait.

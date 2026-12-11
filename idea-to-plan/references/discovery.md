@@ -7,8 +7,9 @@ why, you make the hundred small decisions they never mention the way they would 
 
 In an existing project, read first: the files and documents they pointed at, the code the request touches, the
 project's own instructions and docs. Keep reading until you can explain how the relevant part works today and
-what this request would touch. Never ask what the project already answers, and never reopen something the owner
-has already decided.
+what this request would touch. If the project has a tracker, read its decisions too, including the ones an
+agent made. Never ask what the project or the record already answers, and never reopen something the owner has
+already decided.
 
 ## Open with what you understood
 
@@ -61,8 +62,9 @@ will look at (a screen, a flow, a schedule), put a small text sketch next to the
 ## Spikes
 
 A quick throwaway build is sometimes the cheapest way to learn whether something works or what they want. Offer
-one when it would settle a question. A spike is labelled throwaway, skips the gates, and its findings come back
-into discovery. Keeping what a spike produced is a new request that goes through the gates.
+one when it would settle a question. A spike is labelled throwaway, needs no approval beyond the owner's yes to
+trying it, and its findings come back into discovery. Keeping what a spike produced is a new request that goes
+through the process.
 
 ## Bug route
 
@@ -86,12 +88,14 @@ For a bug or a complaint, do this before writing any requirement, and change no 
 If the cause turns out to be a design flaw and not a slip, say so: the fix is a change to the design
 (`change.md`), not a patch.
 
-## What discovery hands to requirements
+## What discovery hands to the agreement
 
-A short brief, saved to the tracker as the cycle's brief document:
+A short brief, saved to the tracker as the cycle's brief document. It is the record of the why for later
+sessions; the owner has already heard it in the conversation and is not asked to read it again.
 
 - intent and the why
-- goals, non-goals, anti-goals
+- the goal in one sentence: what is true for whom when this is finished
+- non-goals and anti-goals
 - constraints found in the project
 - the assumptions the owner accepted, and the ones still unconfirmed
 - for a bug: the request card with cause and evidence

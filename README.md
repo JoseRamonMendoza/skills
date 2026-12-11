@@ -5,7 +5,7 @@ templates and test cases it needs.
 
 | Skill | What it does |
 |---|---|
-| [idea-to-plan](idea-to-plan/) | Takes an idea, feature request, change or bug through a planning process with owner approval, and keeps the result on a live tracker page. |
+| [idea-to-plan](idea-to-plan/) | Takes an idea, feature request, change or bug through a planning process with one owner approval and agent-reviewed design and plan, and keeps the result on a live tracker page. |
 
 ## Install
 
@@ -34,25 +34,32 @@ Describe something you want built. The skill works out what kind of request it i
 the steps that size needs:
 
 ```
-intake → discovery → requirements → design → plan → build → acceptance
+intake → discovery → agreement → design → plan → build → acceptance
 ```
 
-- **You approve three times:** the requirements, the design and the plan. Nothing is designed before the requirements
-  are approved, and nothing is built before the plan is.
-- **Every requirement says how it will be checked:** each acceptance criterion has an id and a check (a test, a
+- **You approve once:** the agreement, which is the goal, what is in and out, and the criteria that define done.
+  Nothing is designed or planned before you approve it.
+- **Agents review the design and the plan:** reviewer agents with fresh eyes challenge the criteria, try to build
+  from the design, and check the plan. A choice comes to you only when it is a real fork, hard to undo, or
+  contradicts an earlier decision. You can still ask to approve the design or the plan yourself.
+- **Messages are short:** what needs you arrives as a short card built around one decision, with a word budget.
+  The documents stay on the tracker, one link away.
+- **Every task has a goal:** one sentence saying what is true when it is finished.
+- **Every criterion says how it will be checked:** each one is a plain sentence with an id and a check (a test, a
   command, or a manual check with a named person). Every task names the criteria it verifies.
 - **Done is not verified:** a task counts as verified only when its check was run and the result recorded. A closing
   step checks every criterion again on the finished result.
 - **Later additions go through the same process:** a new feature or change gets its own requirements and is compared
-  with the approved design. It either fits, extends the design, or conflicts with it; in the last case the design is
-  not changed until you approve.
-- **Small requests stay small:** a typo or a one-line fix skips the process.
+  with the current design. It either fits, extends the design, or conflicts with it; in the last case you are asked
+  for the decision first, and nothing changes until you choose.
+- **Small requests stay small:** a typo or a one-line fix skips the process, and a small feature gets its goal,
+  criteria and task list in one message with one approval.
 
 ### The tracker
 
-The plan lives on a tracker page published as a Claude artifact: requirements, decisions, design parts, tasks and
-change requests, with their status and evidence. On the page you can approve a step, record a decision, tick a task
-and file a new request. Where artifacts are not available, the skill keeps the same data as files in the project.
+The plan lives on a tracker page published as a Claude artifact: the goal, requirements, decisions, tasks and
+change requests, with their status and evidence. The page opens on what needs you. On it you can approve the
+agreement, record a decision, tick a task and file a new request. Where artifacts are not available, the skill keeps the same data as files in the project.
 
 ### Use
 
@@ -72,14 +79,16 @@ building, so that finished tasks get their evidence recorded.
 | Path | Content |
 |---|---|
 | `SKILL.md` | The process and when each step applies |
-| `references/` | One file per step: discovery, requirements, design, planning, change, acceptance, tracker |
+| `references/` | One file per step: discovery, requirements, design, planning, reviewers, change, acceptance, tracker |
 | `assets/tracker.html` | The tracker page template |
-| `evals/` | Six test cases, each with a prompt, input files and checks |
+| `evals/` | Six test cases, each with a prompt, input files and checks, including a limit on reply length |
 | `NOTICE.md` | The sources the process draws on |
 
 ### Limits
 
-- Tested with one run per case, graded by the author of the skill, not independently.
+- Tested with one run per case, graded by separate grader agents. In the last run it passed 31 of 34 checks; the
+  three misses were replies slightly over their length limit.
+- The reviewer agents are mostly untested: in the test runs most reviews were self-reviews.
 - How reliably it starts without being named has not been tested. Other planning skills can start on the same kind
   of request, so name it when you want this process.
 - It costs more than planning without it: in the test runs, roughly 15 to 25 percent more tokens.
