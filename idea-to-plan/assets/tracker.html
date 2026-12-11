@@ -73,6 +73,7 @@ label.title { cursor: pointer; }
 .proof { margin: 6px 0 0; max-width: 72ch; white-space: pre-line; font-size: .92rem; }
 .proof b { font-weight: 600; }
 .proof.missing { color: var(--warn); }
+.verify { margin-top: 8px; }
 .crits { display: grid; gap: 8px; margin-top: 8px; }
 .crit { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .94rem; }
 .crit .cid { font: 500 .8rem/1.8 var(--mono); color: var(--muted); }
@@ -173,7 +174,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     if (r.kind === "task" && !s[3]) {
       lead = el("input"); lead.type = "checkbox"; lead.id = "p-" + r.id; lead.checked = r.status === "done" || r.status === "verified";
       lead.disabled = !canWrite || !!busy[r.id];
-      lead.addEventListener("change", function () { save("items/" + r.id, r.id, { status: lead.checked ? "done" : "open", evidence: "", doneOnPage: lead.checked, doneAt: lead.checked ? new Date().toISOString() : "" }); });
+      lead.addEventListener("change", function () { save("items/" + r.id, r.id, { status: lead.checked ? "done" : "open", evidence: "", doneOnPage: lead.checked, doneAt: lead.checked ? new Date().toISOString() : "", verifiedOnPage: false, verifiedAt: "" }); });
       var lab = el("label", "title", r.title); lab.htmlFor = lead.id; text.appendChild(lab);
     } else { lead = el("span"); text.appendChild(el("div", "title", r.title)); }
     if (r.kind === "task" && r.goal) text.appendChild(proof("Goal:", r.goal));
@@ -197,6 +198,19 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       if (r.outcome && (r.status === "done" || r.status === "verified")) text.appendChild(proof("Outcome:", r.outcome));
       if (r.evidence) text.appendChild(proof("Evidence:", r.evidence));
       else if (r.status === "done") text.appendChild(proof("Evidence:", "none recorded. The checks for this task have not been run.", "missing"));
+      else if (r.status === "verified" && r.verifiedOnPage) text.appendChild(proof("Evidence:", "none recorded. Marked verified by hand on this page.", "how"));
+      if (canWrite && !s[3] && r.status !== "review") {
+        var isV = r.status === "verified", vbox = el("div", "verify"), vbtn = el("button", "small", isV ? "Verified" : "Mark verified");
+        vbtn.type = "button"; vbtn.setAttribute("aria-pressed", isV ? "true" : "false"); vbtn.disabled = !!busy[r.id];
+        vbtn.title = isV ? "Click to mark this task as not verified" : "Click when you have checked this task yourself";
+        vbtn.setAttribute("aria-label", (isV ? "Verified: " : "Mark verified: ") + (r.code || r.title));
+        vbtn.addEventListener("click", function () {
+          var now = new Date().toISOString();
+          save("items/" + r.id, r.id, isV ? { status: "done", verifiedOnPage: false, verifiedAt: "" }
+            : { status: "verified", verifiedOnPage: true, verifiedAt: now, doneAt: r.doneAt || now });
+        });
+        vbox.appendChild(vbtn); text.appendChild(vbox);
+      }
     }
     if (r.kind === "decision" && r.status === "open" && canWrite) {
       var box = el("div", "answer"), inp = el("input", "answer-in"), btn = el("button", "small", "Record decision");
@@ -207,7 +221,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       box.appendChild(inp); box.appendChild(btn); text.appendChild(box);
     }
     if (r.kind === "decision" && r.status === "open") tags.appendChild(el("span", "tag warn", "Needs a decision"));
-    else if (s[0]) tags.appendChild(el("span", "tag " + s[1], (r.status === "decided" || r.status === "merged") && r.outcome ? r.outcome : s[0]));
+    else if (s[0]) tags.appendChild(el("span", "tag " + s[1], (r.status === "decided" || r.status === "merged") && r.outcome ? r.outcome : r.status === "verified" && r.verifiedOnPage ? "Verified by hand" : s[0]));
     if (r.kind === "decision" && r.by === "agent" && r.status === "decided") tags.appendChild(el("span", "tag", "Chosen by the agent"));
     if (SURE[r.sure]) tags.appendChild(el("span", "tag", SURE[r.sure]));
     if (r.links && r.links.length) tags.appendChild(el("span", "tag", (r.kind === "task" || r.kind === "design" ? "Serves " : "Linked to ") + r.links.join(", ")));

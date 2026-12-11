@@ -140,6 +140,10 @@ After every phase result and every finished task, update the tracker in the same
   `by: "owner"` and `decidedOnPage: true`.
 - **Tick a task** done or not done. A tick on the page sets `done`, never `verified`: the page shows it as
   "Done, not verified" until the checks have been run and you record the evidence.
+- **Mark a task verified** by hand, or take that back. It arrives as status `verified` with
+  `verifiedOnPage: true` and `verifiedAt`; the page labels it "Verified by hand". This is the owner's own
+  check and it stands: do not downgrade it. If the task's `evidence` is empty, leave it empty rather than
+  inventing one; you may still run the checks and add what you saw. Taking it back sets `done`.
 - **File a request**: a change row with status `requested`, no code and an empty `cycle`.
 
 So at the start of a session, look for what they did while you were away: an approval given, decisions with

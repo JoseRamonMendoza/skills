@@ -36,7 +36,9 @@ To finish a task:
 task is not verified, and saying otherwise is the one thing that makes the whole tracker untrustworthy.
 
 When the owner says a task is finished, or ticks it on the page, it becomes `done`. It becomes `verified` only
-when the checks have been run: run the ones you can and say which remain.
+when the checks have been run: run the ones you can and say which remain. The one exception is the owner
+marking a task verified on the page themselves (`verifiedOnPage`): that is their check, not yours, so it stays
+`verified` and you never set that flag yourself.
 
 ## Accepting a cycle
 
