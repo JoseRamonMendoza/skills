@@ -109,7 +109,7 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     <div class="seg" role="group" aria-label="Show">
       <button id="f-you" type="button" data-f="you" aria-pressed="true">Needs you</button>
       <button id="f-all" type="button" data-f="all" aria-pressed="false">Everything</button>
-      <button id="f-open" type="button" data-f="open" aria-pressed="false">Open tasks</button>
+      <button id="f-open" type="button" data-f="open" aria-pressed="false">Open</button>
       <button id="f-unverified" type="button" data-f="unverified" aria-pressed="false">Not verified</button>
       <button id="f-done" type="button" data-f="done" aria-pressed="false">Verified</button>
     </div>
@@ -158,12 +158,19 @@ form .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
       (r.kind === "change" && r.status === "open");
   }
   function gatePending(c) { var g = c.gates || {}; return c.approval === "pending" || GATES.some(function (x) { return g[x[0]] === "pending"; }); }
+  // Where a row stands for the status filters, whatever its kind: "open", "unverified", "done" or "" (superseded, rejected).
+  function stage(r) {
+    var s = st(r);
+    if (s[3]) return "";
+    if (r.kind === "requirement" && r.status !== "proposed" && r.status !== "review" && r.criteria && r.criteria.length)
+      return r.criteria.every(function (c) { return c.result === "pass"; }) ? "done" : "unverified";
+    if (r.status === "done") return "unverified";
+    return s[2] ? "done" : "open";
+  }
   function matches(r, q, kind) {
     if (kind && r.kind !== kind) return false;
     if (filter === "you" && !needsYou(r)) return false;
-    if (filter === "open" && !(r.kind === "task" && (r.status === "open" || r.status === "review"))) return false;
-    if (filter === "unverified" && !(r.kind === "task" && r.status === "done")) return false;
-    if (filter === "done" && !(r.status === "verified" || r.status === "decided" || r.status === "merged")) return false;
+    if ((filter === "open" || filter === "unverified" || filter === "done") && stage(r) !== filter) return false;
     var crit = (r.criteria || []).map(function (c) { return [c.id, c.text, c.check, c.evidence].join(" "); }).join(" ");
     return !q || [r.code, r.title, r.goal, r.detail, r.where, r.outcome, r.verify, r.evidence, crit].join(" ").toLowerCase().indexOf(q) >= 0;
   }

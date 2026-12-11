@@ -112,6 +112,12 @@ A decision you make yourself is written directly as `decided` with `by: agent`; 
 
 `review` means a change has put this row in question. `superseded` rows are kept, never deleted.
 
+The page's status buttons sort every kind of row; the kind menu only narrows which kinds are shown.
+**Open** is anything still waiting for work or an answer (proposed, open, review, requested, and an approved
+requirement without criteria). **Not verified** is a task that is `done` and a requirement whose criteria have not
+all passed. **Verified** is a task `verified`, a requirement whose criteria all passed, a decision `decided` and a
+change `merged`. Superseded and rejected rows show only under Everything.
+
 **`docs/<cycle>-<type>`**: the working documents, as plain text in `body`. Fields: `cycle`, `type` (brief,
 design, plan), `title`, `body`, `order`. The brief holds the why, the goal, in and out, and the assumptions; the
 requirements themselves are the rows, not a document. The project-wide design lives at `docs/project-design`
