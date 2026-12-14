@@ -76,7 +76,8 @@ session.
 - Write each task to the board before you start it, and its status and evidence when you finish it.
 - At the start of a session, look for tasks the owner marked on the page. A task they marked verified stays
   verified: it is their check, not yours.
-- Requirements and decisions are not on the board. They stay in the files, where their history is kept.
+- Requirements and decisions are not written to the board. They stay in the files, where their history is
+  kept; a task names them in its `links`.
 
 ## The message to the owner
 

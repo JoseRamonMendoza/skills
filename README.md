@@ -46,11 +46,14 @@ only when the request contradicts something the project has written down.
 
 ### The task board
 
-A live page on claude.ai that lists the tasks under section headings, each with its goal, its check and its
-evidence, and two buttons: **Done** and **Verified**. Three buttons at the top (open; done, not verified;
-verified) count the tasks and filter the list by status. A task the owner marks verified stays verified. Requirements and decisions are not
-on the page; they stay in the files, where git keeps their history. Without artifact publishing the tasks go
-in `docs/plan/tasks.md`.
+A live page on claude.ai that lists the tasks under section headings, each with its goal, its check, its
+evidence and its links (the requirements, decisions or tasks it belongs to), and two buttons: **Done** and
+**Verified**. Three buttons at the top (open; done, not verified; verified) count the tasks and filter the list
+by status. A task the owner marks verified stays verified. A **Show hidden rows** switch adds, above the tasks,
+the rows the list leaves out (requirements, decisions and other rows of older boards, dropped tasks), each kind
+in its own section. A collapsible help section explains the page and the skill. Requirements and decisions are
+written to the files, where git keeps their history. Without artifact publishing the tasks go in
+`docs/plan/tasks.md`.
 
 ### Use
 
@@ -64,7 +67,7 @@ in `docs/plan/tasks.md`.
 
 | Path | Holds |
 |---|---|
-| `SKILL.md` | the five habits (87 lines) |
+| `SKILL.md` | the five habits (88 lines) |
 | `references/tracker.md` | how to create the task board, what a task holds, the file fallback |
 | `assets/tracker.html` | the task board page |
 | `evals/` | four test cases, each a small project with a trap |
@@ -83,7 +86,8 @@ the board and drops the rest. The old version is in the git history.
   of this without the skill; the habits may matter more on a weaker model, which was not tested.
 - Memory across many sessions and use by a team were not tested.
 - The task board page was tested with mock data only, not against a published artifact.
-- A board made by the earlier version also holds requirements and decisions; the new page shows only its tasks.
+- A board made by the earlier version also holds requirements and decisions; the page lists its tasks and
+  shows those rows with Show hidden rows.
 
 ## License
 
